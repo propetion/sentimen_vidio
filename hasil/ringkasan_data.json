@@ -1,0 +1,58 @@
+{
+  "1_mentah": {
+    "negatif": 70291,
+    "positif": 137152
+  },
+  "2_setelah_bersih_dan_buang_tidak_valid": {
+    "negatif": 69911,
+    "positif": 133562
+  },
+  "3_setelah_buang_duplikat": {
+    "negatif": 64022,
+    "positif": 68361
+  },
+  "4_teks_konflik_dibuang": 847,
+  "4_contoh_teks_konflik": [
+    "bi",
+    "bu",
+    "ze",
+    "up",
+    "no",
+    "m.",
+    "op",
+    "iy",
+    "we",
+    "oy",
+    "da",
+    "ok",
+    "oh",
+    "wa",
+    "za"
+  ],
+  "4_setelah_buang_konflik": {
+    "negatif": 63175,
+    "positif": 67514
+  },
+  "5_seimbang": {
+    "positif": 63175,
+    "negatif": 63175
+  },
+  "5_total": 126350,
+  "6_split": {
+    "train": {
+      "total": 101080,
+      "positif": 50540,
+      "negatif": 50540
+    },
+    "val": {
+      "total": 12635,
+      "positif": 6318,
+      "negatif": 6317
+    },
+    "test": {
+      "total": 12635,
+      "negatif": 6318,
+      "positif": 6317
+    }
+  }
+}

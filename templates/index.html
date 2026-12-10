@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analisis sentimen ulasan Vidio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="wrap">
+
+  <header class="head">
+    <h1>Analisis sentimen ulasan Vidio</h1>
+    <p>Tulis ulasan aplikasi Vidio, tekan <b>Analisis</b>, dan model Transformer akan menebak sentimennya beserta tingkat keyakinan.</p>
+    <div class="status siap"><span class="dot"></span><span>Model siap — {{ info.nama or 'Transformer' }}</span></div>
+  </header>
+
+  <!-- 1. INPUT TEKS + TOMBOL -->
+  <form method="post" class="tool" id="form">
+    <label for="teks">Teks ulasan</label>
+    <textarea id="teks" name="teks" maxlength="2000" required
+      placeholder="Contoh: streaming bolanya lancar, gambarnya jernih banget">{{ teks }}</textarea>
+    <div class="aksi">
+      <div class="chips">
+        <span>Coba:</span>
+        {% for c in contoh %}
+        <button type="button" class="chip" data-teks="{{ c }}" title="{{ c }}">{{ c[:30] }}…</button>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn" id="btn">Analisis</button>
+    </div>
+    <p class="hint">Tekan Ctrl + Enter untuk menganalisis.</p>
+  </form>
+
+  <!-- 2. HASIL PREDIKSI + KEYAKINAN -->
+  {% if hasil %}
+    {% if hasil.error %}
+    <section class="hasil err">{{ hasil.error }}</section>
+    {% else %}
+    <section class="hasil {{ 'pos' if hasil.label == 'positif' else 'neg' }}" aria-live="polite">
+      <div class="top">
+        <div><p class="kecil">Hasil prediksi</p><p class="big lab">{{ hasil.label|capitalize }}</p></div>
+        <div><p class="kecil">Keyakinan</p><p class="big conf">{{ '%.2f'|format(hasil.keyakinan)|replace('.', ',') }}%</p></div>
+      </div>
+      <div class="bars">
+        {% for lab, p in hasil.probabilitas.items() %}
+        <div class="row">
+          <span>{{ lab|capitalize }}</span>
+          <div class="track"><div class="fill" style="width: {{ p }}%"></div></div>
+          <span class="val">{{ '%.2f'|format(p)|replace('.', ',') }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+      <details>
+        <summary>Detail pemrosesan</summary>
+        <code>Teks bersih: "{{ hasil.teks_bersih }}"</code>
+      </details>
+    </section>
+    {% endif %}
+  {% endif %}
+
+  <!-- 3. INFO MODEL -->
+  <section class="cara">
+    <h2>Cara kerja</h2>
+    <ol class="steps">
+      <li><b>Preprocessing</b>Huruf kecil, buang URL, emoji &amp; simbol, rapikan huruf berulang.</li>
+      <li><b>Tokenisasi</b>WordPiece memecah kata menjadi sub-kata sesuai kosakata model.</li>
+      <li><b>Transformer</b>Encoder dengan self-attention membaca konteks seluruh kalimat.</li>
+      <li><b>Klasifikasi</b>Softmax memberi peluang negatif vs positif; yang tertinggi jadi keyakinan.</li>
+    </ol>
+    {% if info.akurasi_test %}
+    <div class="metrik">
+      <div><b>{{ '%.2f'|format(info.akurasi_test * 100)|replace('.', ',') }}%</b>Akurasi data uji</div>
+      <div><b>{{ '%.2f'|format(info.f1_test * 100)|replace('.', ',') }}%</b>F1-score</div>
+    </div>
+    {% endif %}
+    <p class="foot">
+      {% if info.arsitektur %}Arsitektur: {{ info.arsitektur }}.<br>{% endif %}
+      Data latih: ulasan Google Play aplikasi Vidio, bintang 1 = negatif dan bintang 5 = positif, diseimbangkan jumlahnya.
+    </p>
+  </section>
+
+</main>
+
+<script>
+  const ta = document.getElementById('teks');
+  document.querySelectorAll('.chip').forEach(b =>
+    b.addEventListener('click', () => { ta.value = b.dataset.teks; ta.focus(); }));
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); document.getElementById('form').requestSubmit(); }
+  });
+  document.getElementById('form').addEventListener('submit', () => {
+    const btn = document.getElementById('btn');
+    btn.disabled = true; btn.textContent = 'Menganalisis…';
+  });
+</script>
+</body>
+</html>

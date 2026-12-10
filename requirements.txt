@@ -1,0 +1,12 @@
+# Untuk menjalankan web (app.py)
+flask>=3.0
+torch>=2.1
+transformers>=4.46
+safetensors
+
+# Tambahan untuk menjalankan ulang persiapan data & training
+pandas
+openpyxl
+scikit-learn
+tokenizers
+matplotlib

@@ -1,0 +1,8 @@
+{
+  "nama": "Transformer BERT-mini (dilatih dari nol)",
+  "arsitektur": "BertForSequenceClassification, 4 layer, hidden 256, 4 head",
+  "dataset": "Ulasan aplikasi Vidio (bintang 1 = negatif, bintang 5 = positif), seimbang",
+  "akurasi_test": 0.9107,
+  "f1_test": 0.9107,
+  "dibuat": "2026-12-10"
+}
